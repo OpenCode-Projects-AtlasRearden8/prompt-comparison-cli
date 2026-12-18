@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "prompt-comparison-cli"
+version = "0.1.0"
+description = "Python CLI that sends the same prompt to multiple local LLMs (Ollama backends) and compares outputs side-by-side in Markdown/JSON"
+requires-python = ">=3.10"
+license = "MIT"
+keywords = "llm ollama comparison cli"
+project-type = "local"
+tool.setuptools.packages.find = {where = ["prompt_compare"]}
+tool.setuptools.packages.autofind = true
+
+[project.scripts]
+prompt-compare = "prompt_compare.cli:main"
