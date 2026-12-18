@@ -8,10 +8,10 @@ version = "0.1.0"
 description = "Python CLI that sends the same prompt to multiple local LLMs (Ollama backends) and compares outputs side-by-side in Markdown/JSON"
 requires-python = ">=3.10"
 license = "MIT"
-keywords = "llm ollama comparison cli"
-project-type = "local"
-tool.setuptools.packages.find = {where = ["prompt_compare"]}
-tool.setuptools.packages.autofind = true
+keywords = ["llm", "ollama", "comparison", "cli"]
+
+[tool.setuptools.packages.find]
+include = ["prompt_compare*"]
 
 [project.scripts]
 prompt-compare = "prompt_compare.cli:main"

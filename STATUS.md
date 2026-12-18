@@ -2,7 +2,7 @@
 
 ## What was built
 
-**prompt-comparison-cli** — a Python CLI that sends the same prompt to multiple local LLMs (Ollama backends) and compares outputs side-by-side in Markdown or JSON.
+**prompt-comparison-cli** — a Python CLI that sends the same prompt to multiple local LLMs (Ollama backends) and compares outputs side-by-side in Markdown or JSON. Configurable OpenAI-compatible endpoint. No API keys required — works entirely local.
 
 ### Files
 
@@ -23,6 +23,7 @@
 | `tests/test_comparator.py` | Comparator tests |
 | `tests/test_formatter.py` | Formatter tests |
 | `tests/test_cli.py` | CLI argument parsing and orchestration tests |
+| `tests/test_integration.py` | End-to-end tests with a real local HTTP server |
 
 ## How to run it
 
@@ -30,7 +31,7 @@
 # Install
 pip install .
 
-# Compare two local Ollama models
+# Compare two local Ollama models (Markdown output)
 prompt-compare "Explain quantum computing like I'm five" \
   --model llama3 http://localhost:11434/api/generate llama3:8b \
   --model mixtral http://localhost:11434/api/generate mixtral:7b
@@ -40,8 +41,13 @@ prompt-compare "Write a Python function" \
   --model codellama http://localhost:11434/api/generate codellama:7b \
   --format json
 
-# Use config file
-prompt-compare "Summarize this" --config models.json --format markdown
+# Use a config file instead of inline --model flags
+prompt-compare "Summarize this article" --config models.json --format markdown
+
+# OpenAI-compatible backend
+prompt-compare "Hello" \
+  --provider openai \
+  --model local-llm http://localhost:8000/v1/chat/completions my-model
 ```
 
 ## Verification results
@@ -50,7 +56,7 @@ prompt-compare "Summarize this" --config models.json --format markdown
 $ python3 -m pytest tests/ -v
 ============================================ test session starts ============================================
 platform linux -- Python 3.13.5, pytest-9.1.1
-collected 16 items
+collected 18 items
 
 tests/test_cli.py::test_main_invokes_comparator_and_prints_markdown PASSED
 tests/test_cli.py::test_main_returns_nonzero_on_failures PASSED
@@ -68,19 +74,27 @@ tests/test_formatter.py::test_to_markdown_includes_prompt_and_table PASSED
 tests/test_formatter.py::test_to_markdown_includes_errors PASSED
 tests/test_formatter.py::test_to_json_is_valid_and_complete PASSED
 tests/test_formatter.py::test_to_json_handles_errors PASSED
+tests/test_integration.py::test_client_integration_ollama_endpoint PASSED
+tests/test_integration.py::test_client_integration_openai_endpoint PASSED
 
-============================================== 16 passed in 0.05s ===============================================
+============================================== 18 passed in 0.26s ===============================================
 ```
 
-**All 16 tests pass.** Tests run entirely offline — no network or LLM backend required.
+**All 18 tests pass.** Tests run entirely offline (16 mock-based tests) and also validated with 2 integration tests using a real local HTTP server.
 
 ## Known gaps
 
-- No real Ollama backend available in this environment for end-to-end integration testing (all tests mock `urllib.request.urlopen`)
+- No real Ollama backend available in this environment for continuous end-to-end CI testing (integration tests use a fake HTTP server)
 - `--model` flags require three separate arguments (NAME ENDPOINT MODEL), not a single space-separated string
 - Exit code returns 1 when any model fails, 0 when all succeed
 - No `.github/workflows` (intentional, per requirements)
 - No API key support (intentional — local-first, no secrets)
+
+## Build & packaging notes
+
+- `pip install .` builds and installs the `prompt-compare` console script
+- `pip install -e .` installs in editable mode for development
+- Package metadata validated: MIT license, Python >=3.10, keywords as PEP 621 array
 
 ## Credits
 
